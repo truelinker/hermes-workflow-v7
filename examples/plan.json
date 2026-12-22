@@ -1,0 +1,50 @@
+[
+  {
+    "milestone": 1,
+    "name": "label",
+    "examples": [
+      [
+        "Ada",
+        "ada"
+      ]
+    ],
+    "checks": [
+      [
+        "  GRACE ",
+        "grace"
+      ]
+    ]
+  },
+  {
+    "milestone": 1,
+    "name": "heading",
+    "examples": [
+      [
+        " aB ",
+        "AB"
+      ]
+    ],
+    "checks": [
+      [
+        " XyZ ",
+        "XYZ"
+      ]
+    ]
+  },
+  {
+    "milestone": 2,
+    "name": "person",
+    "examples": [
+      [
+        "  ada lovelace ",
+        "Ada Lovelace"
+      ]
+    ],
+    "checks": [
+      [
+        "  grace hopper ",
+        "Grace Hopper"
+      ]
+    ]
+  }
+]

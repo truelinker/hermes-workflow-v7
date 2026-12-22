@@ -1,0 +1,8 @@
+__pycache__/
+.ruff_cache/
+.env*
+/run*/
+v7/*.json
+v7/*.lock
+v7/watchdesk/
+*.new

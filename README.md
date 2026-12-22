@@ -6,9 +6,38 @@ We built a development workflow around [Hermes Agent](https://github.com/NousRes
 
 **4 milestones completed · 31/31 features · 119 worker subtasks · 32 PM checks**
 
-[Read the evidence](MILESTONE.md) · [Run the example](#try-the-handoff) · [Release notes](https://github.com/truelinker/hermes-workflow-v7/releases/tag/v7.0.0)
+[Milestone evidence](MILESTONE.md) · [Workflow source](v7/) · [Agent setup](AGENTS-V7.md) · [Tests](tests/)
 
-This is an independent case study, not an official Hermes Agent release. The public edition contains the design, a decision example and measured results. The application, deployment scripts, credentials and operational history remain private.
+## Run it locally
+
+On macOS or Linux with Python 3.10+, Git 2.28+ and Make:
+
+```sh
+git clone https://github.com/truelinker/hermes-workflow-v7.git
+cd hermes-workflow-v7
+make build test run
+git -C run log --oneline --graph --all
+python3 -m json.tool run/.git/board.json
+```
+
+No Make? Run `PYTHONPATH=v7 python3 -B -m unittest discover -s tests` and `python3 -B v7/local.py`. No API keys or Python packages are needed. The runner creates a **new** local Git repository. For another run use `python3 v7/local.py --plan examples/plan.json --output run2`.
+
+Watch the first assignment: the worker learns to lowercase `Ada`, but a held-out check includes whitespace. The PM rejects that revision, returns the failing example and tests the correction. Inspect `run/label.py`, the rejected branch, and `run/.git/events.jsonl`. Success ends with `Monitor complete 3` and three merges. Change the [plan](examples/plan.json) to try your own input/output pairs, ordered by milestone. Impossible examples stop the run instead of skipping ahead.
+
+**What runs:** [local.py](v7/local.py) is a new single-process lab using the original sequencing, retry, approval and board policies. The offline worker searches combinations of up to three string methods. It does not impersonate an LLM or call a remote forge. The Git commits, tests and merges are real; the local approval records are not a security boundary. The figures above describe the separate iOS project, not the lab.
+
+## Run with models
+
+With three configured, isolated [Hermes Agent](https://hermes-agent.nousresearch.com/docs) profiles, replace the example names below. Alternatively use an installed Ollama model as the worker only:
+
+```sh
+python3 v7/local.py --hermes lab-pm lab-worker lab-monitor --output run-hermes
+python3 v7/local.py --ollama YOUR_MODEL --output run-ollama
+```
+
+Hermes mode asks Worker for operations, PM for a verdict on the tested revision, and Monitor for a final report. Python enforces the gates. A veto stops integration. Use trusted plans and profiles with tools disabled, no secrets and no production access. Model prompts can leave your machine and incur charges. The full scheduled Monitor and network integrations are separate; see [deployment notes](AGENTS-V7.md).
+
+This independent project includes sanitized V7 deployment source, not the private app, credentials, live state or an official Hermes distribution.
 
 ## One feature at a time
 
@@ -37,33 +66,3 @@ flowchart TD
 The lock screen passed simulator tests. A separate check of the built app found it lacked the usage description required to offer Face ID enrollment. The worker could edit Swift but not project configuration. More simulator tests alone could not resolve that restriction.
 
 The owner authorized one specific change. The workflow checked the original and resulting file contents, allowed only the intended insertion, and retained independent review. That is the boundary we mean by **supervised autonomy**: agents handle routine corrections; people decide when authority should expand.
-
-## Try the handoff
-
-Paste this illustrative Python 3 example into a terminal. It has no dependencies and makes no network calls. The booleans stand in for evidence that the deployed system checks against external services.
-
-```sh
-python3 - <<'PY'
-def next_step(*, tested, approved, merged, accepted, minutes):
-    if not tested:
-        action = 'verify revision'
-    elif not approved:
-        action = 'independent review'
-    elif not merged:
-        action = 'merge approved revision'
-    elif not accepted:
-        action = 'resolve remaining requirement'
-    else:
-        return 'advance'
-    return action + ('; ask PM for diagnosis' if minutes >= 60 else '')
-
-state = dict(tested=True, approved=True, merged=True, accepted=False, minutes=65)
-assert next_step(**state) == 'resolve remaining requirement; ask PM for diagnosis'
-print(next_step(**state))
-state['accepted'] = True
-assert next_step(**state) == 'advance'
-print(next_step(**state))
-PY
-```
-
-The hour threshold requests a diagnosis. It never waives a test, approves a PR or skips a feature.
